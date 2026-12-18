@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Orange România",
+        "description": "Enter your Orange (My Orange) account credentials.",
+        "data": {
+          "username": "Username (phone number or email)",
+          "password": "Password",
+          "scan_interval_hours": "Update interval (hours)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect Orange România",
+        "description": "The password for {username} is no longer valid. Enter the new password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid username or password.",
+      "cannot_connect": "Unable to connect to Orange.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Orange account is already configured.",
+      "reauth_successful": "Reconnection successful.",
+      "reauth_failed": "Unable to identify the configuration entry."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Orange România settings",
+        "data": {
+          "scan_interval_hours": "Update interval (hours)"
+        }
+      }
+    }
+  }
+}

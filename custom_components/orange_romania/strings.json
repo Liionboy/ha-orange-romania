@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectare Orange România",
+        "description": "Introdu datele contului tău Orange (My Orange).",
+        "data": {
+          "username": "Utilizator (număr de telefon sau email)",
+          "password": "Parolă",
+          "scan_interval_hours": "Interval de actualizare (ore)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconectare Orange România",
+        "description": "Parola pentru {username} nu mai funcționează. Introdu parola nouă.",
+        "data": {
+          "password": "Parolă"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Utilizator sau parolă greșite.",
+      "cannot_connect": "Nu mă pot conecta la Orange.",
+      "unknown": "Eroare neașteptată."
+    },
+    "abort": {
+      "already_configured": "Acest cont Orange este deja configurat.",
+      "reauth_successful": "Reconectare reușită.",
+      "reauth_failed": "Nu am putut identifica intrarea de configurare."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Setări Orange România",
+        "data": {
+          "scan_interval_hours": "Interval de actualizare (ore)"
+        }
+      }
+    }
+  }
+}

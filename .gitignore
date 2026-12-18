@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+venv/
+ENV/
+
+# Home Assistant
+*.log
+.storage/
+.DS_Store
+
+# Local
+.env
+scratch/

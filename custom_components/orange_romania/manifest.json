@@ -1,0 +1,16 @@
+{
+  "domain": "orange_romania",
+  "name": "Orange România",
+  "codeowners": [
+    "@Liionboy"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Liionboy/ha-orange-romania",
+  "issue_tracker": "https://github.com/Liionboy/ha-orange-romania/issues",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "requirements": [
+    "aiohttp>=3.8.0"
+  ],
+  "version": "0.1.0"
+}
