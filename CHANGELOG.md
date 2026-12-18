@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-18
+
+- Factura consolidată Orange (aceeași referință pe toate liniile) nu mai lasă senzorii `unknown` pe celelalte abonamente: fiecare abonament își mapează soldul, factura, scadența și datele din propriul răspuns `invoiceInfo`.
+- `sensor.orange_romania_urmatoarea_scadenta` folosește și scadențele pe abonament când nu există facturi neachitate.
+- Test unitar pentru profiluri cu mai multe abonamente pe aceeași factură.
+
 ## 0.1.0 — 2026-12-18
 
 - Versiune inițială standalone pentru Orange România (My Orange).

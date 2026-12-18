@@ -707,6 +707,8 @@ class ClientFurnizorOrange(ClientFurnizor):
         total_de_plata = 0.0
         are_sold = False
 
+        invoice_infos = date_brute.get("invoice_infos") if isinstance(date_brute.get("invoice_infos"), dict) else {}
+
         for cont in conturi:
             raw = cont.date_brute if isinstance(cont.date_brute, dict) else {}
 
@@ -722,17 +724,42 @@ class ClientFurnizorOrange(ClientFurnizor):
             if cont.tip_serviciu != "abonament":
                 continue
 
+            # Fiecare subscriber primește propriul răspuns invoiceInfo, chiar dacă
+            # factura este consolidată la nivel de profil (aceeași referință pentru
+            # toate liniile). Mapăm consumurile din răspunsul propriu, cu factura
+            # deduplicată doar ca fallback.
+            invoice_response = invoice_infos.get(cont.id_cont)
+            if not isinstance(invoice_response, dict):
+                invoice_response = {}
+            invoice_data = invoice_response.get("data") if isinstance(invoice_response.get("data"), dict) else {}
+            invoice_info = invoice_data.get("invoiceInfo") if isinstance(invoice_data.get("invoiceInfo"), dict) else {}
+            last_bill = invoice_data.get("lastBill") if isinstance(invoice_data.get("lastBill"), dict) else {}
+            balance = invoice_data.get("balanceData") if isinstance(invoice_data.get("balanceData"), dict) else {}
+
             factura = next((item for item in facturi if item.id_cont == cont.id_cont), None)
             factura_raw = factura.date_brute if factura and isinstance(factura.date_brute, dict) else {}
-            balance = factura_raw.get("balance_data") if isinstance(factura_raw.get("balance_data"), dict) else {}
-            last_bill = factura_raw.get("last_bill") if isinstance(factura_raw.get("last_bill"), dict) else {}
-            invoice_info = factura_raw.get("invoice_info") if isinstance(factura_raw.get("invoice_info"), dict) else {}
 
-            sold = _float_sigur(factura_raw.get("rest_plata"))
+            sold = _float_sigur(balance.get("serviceBalanceAmount"))
+            if sold is None:
+                sold = _float_sigur(balance.get("totalBalanceAmount"))
+            if sold is None:
+                sold = _float_sigur(factura_raw.get("rest_plata"))
             if sold is not None:
                 are_sold = True
                 total_sold += sold
                 total_de_plata += max(sold, 0.0)
+
+            valoare_ultima_factura = _float_sigur(invoice_info.get("lastBillIssuedAmount"))
+            if valoare_ultima_factura is None and factura is not None:
+                valoare_ultima_factura = factura.valoare
+            id_ultima_factura = _text(last_bill.get("reference")) or (factura.id_factura if factura else None)
+            data_emitere = _data_sigura(invoice_info.get("lastBillIssueDate"))
+            if data_emitere is None and factura is not None:
+                data_emitere = factura.data_emitere
+            data_scadenta = _data_sigura(last_bill.get("dueDate"))
+            if data_scadenta is None and factura is not None:
+                data_scadenta = factura.data_scadenta
+            cod_client = _text(invoice_data.get("customerNumber"))
 
             consumuri.extend(
                 [
@@ -740,11 +767,11 @@ class ClientFurnizorOrange(ClientFurnizor):
                     ConsumUtilitate("de_plata", max(sold or 0.0, 0.0), "RON", id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
                     ConsumUtilitate("sold_factura", sold, "RON", id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
                     ConsumUtilitate("factura_restanta", "da" if (sold or 0.0) > 0 else "nu", None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
-                    ConsumUtilitate("valoare_ultima_factura", factura.valoare if factura else None, "RON", id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
-                    ConsumUtilitate("id_ultima_factura", factura.id_factura if factura else None, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
-                    ConsumUtilitate("urmatoarea_scadenta", factura.data_scadenta.isoformat() if factura and factura.data_scadenta else None, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
-                    ConsumUtilitate("data_ultima_factura", factura.data_emitere.isoformat() if factura and factura.data_emitere else None, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
-                    ConsumUtilitate("cod_client", _text((factura_raw.get("invoice_response") or {}).get("data", {}).get("customerNumber")), None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
+                    ConsumUtilitate("valoare_ultima_factura", valoare_ultima_factura, "RON", id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
+                    ConsumUtilitate("id_ultima_factura", id_ultima_factura, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
+                    ConsumUtilitate("urmatoarea_scadenta", data_scadenta.isoformat() if data_scadenta else None, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
+                    ConsumUtilitate("data_ultima_factura", data_emitere.isoformat() if data_emitere else None, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
+                    ConsumUtilitate("cod_client", cod_client, None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
                     ConsumUtilitate("data_urmatoarei_facturi", _data_iso(invoice_info.get("nextBillDate")), None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
                     ConsumUtilitate("zi_facturare", last_bill.get("billDay"), None, id_cont=cont.id_cont, tip_utilitate="telecom", tip_serviciu=cont.tip_serviciu),
                 ]

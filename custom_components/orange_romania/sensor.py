@@ -111,6 +111,21 @@ def _urmatoarea_scadenta(
     return min(scadente).isoformat() if scadente else None
 
 
+def _urmatoarea_scadenta_global(instantaneu: InstantaneuFurnizor) -> str | None:
+    """Scadența din facturile neachitate sau, în lipsa lor, din valorile pe abonament."""
+    valoare = _urmatoarea_scadenta(instantaneu)
+    if valoare:
+        return valoare
+    valori: list[str] = []
+    for consum in instantaneu.consumuri:
+        if consum.cheie != "urmatoarea_scadenta" or consum.id_cont in (None, ""):
+            continue
+        if consum.valoare in (None, ""):
+            continue
+        valori.append(str(consum.valoare))
+    return min(valori) if valori else None
+
+
 def _valoare_ultima_factura_cont(
     instantaneu: InstantaneuFurnizor, cont: ContUtilitate
 ) -> float | None:
@@ -244,7 +259,7 @@ SENZORI_REZUMAT: tuple[DescriereSenzorRezumat, ...] = (
         key="urmatoarea_scadenta",
         name="Următoarea scadență",
         icon="mdi:calendar-clock",
-        functie_valoare=lambda i: _urmatoarea_scadenta(i),
+        functie_valoare=lambda i: _urmatoarea_scadenta_global(i),
     ),
     DescriereSenzorRezumat(
         key="numar_abonamente_active",
