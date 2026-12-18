@@ -30,7 +30,7 @@ Repository-ul nu e în catalogul default; adaugă-l ca repository custom:
 `cards/orange-romania-card.js` — card cu solduri, ultima factură, scadențe și lista abonamentelor.
 
 1. Copiază fișierul în `/config/www/orange_romania/orange-romania-card.js`.
-2. Adaugă resursa în HA (Settings → Dashboards → Resources): URL `/local/orange_romania/orange-romania-card.js?v=1.0.0`, tip `module`.
+2. Adaugă resursa în HA (Settings → Dashboards → Resources): URL `/local/orange_romania/orange-romania-card.js?v=1.1.0`, tip `module`.
 3. În dashboard folosește:
 
 ```yaml
