@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-18
+
+- Adăugat iconiță/logo (`brand/icon.png`, `brand/icon@2x.png`, `brand/logo.png`) pentru Marketplace și dispozitive.
+
 ## 0.1.1 — 2026-12-18
 
 - Factura consolidată Orange (aceeași referință pe toate liniile) nu mai lasă senzorii `unknown` pe celelalte abonamente: fiecare abonament își mapează soldul, factura, scadența și datele din propriul răspuns `invoiceInfo`.
